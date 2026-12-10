@@ -3,12 +3,14 @@ import {cn} from '@/lib/utils';
 
 export function Card({
   className,
+  interactive = false,
   ...props
-}: React.HTMLAttributes<HTMLDivElement>) {
+}: React.HTMLAttributes<HTMLDivElement> & {interactive?: boolean}) {
   return (
     <div
       className={cn(
-        'rounded-2xl border border-slate-200/90 bg-white p-5 transition-colors dark:border-slate-800 dark:bg-slate-900',
+        'surface-card rounded-2xl p-5 text-slate-900 dark:text-slate-100',
+        interactive && 'surface-card-interactive',
         className,
       )}
       {...props}
@@ -26,14 +28,15 @@ export function Button({
   size?: 'sm' | 'md' | 'lg';
 }) {
   const variants = {
-    primary: 'bg-electric-500 text-white hover:bg-electric-600',
+    primary:
+      'bg-electric-500 text-white shadow-xs shadow-electric-500/20 hover:bg-electric-600 active:scale-[0.99]',
     secondary:
-      'bg-slate-100 text-slate-900 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700',
+      'bg-slate-100 text-slate-900 hover:bg-slate-200 active:scale-[0.99] dark:bg-slate-800/90 dark:text-slate-100 dark:hover:bg-slate-700',
     outline:
-      'border border-slate-200 bg-transparent text-slate-800 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-100 dark:hover:bg-slate-800',
+      'border border-slate-200/90 bg-white/70 text-slate-800 hover:bg-slate-100 active:scale-[0.99] dark:border-slate-700/90 dark:bg-slate-900/60 dark:text-slate-100 dark:hover:bg-slate-800',
     ghost:
       'bg-transparent text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800',
-    danger: 'bg-rose-600 text-white hover:bg-rose-700',
+    danger: 'bg-rose-600 text-white shadow-xs shadow-rose-600/20 hover:bg-rose-700 active:scale-[0.99]',
   };
   const sizes = {
     sm: 'min-h-[40px] px-3.5 py-2 text-xs',
@@ -43,7 +46,7 @@ export function Button({
   return (
     <button
       className={cn(
-        'inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-500 disabled:pointer-events-none disabled:opacity-50',
+        'inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl font-medium transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-500 disabled:pointer-events-none disabled:opacity-50',
         variants[variant],
         sizes[size],
         className,
@@ -60,7 +63,7 @@ export const Input = React.forwardRef<
   <input
     ref={ref}
     className={cn(
-      'min-h-[40px] w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-electric-500 focus:outline-none focus:ring-2 focus:ring-electric-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100',
+      'min-h-[40px] w-full rounded-xl border border-slate-200/90 bg-white px-3.5 py-2 text-sm text-slate-900 shadow-2xs transition-colors placeholder:text-slate-400 focus:border-electric-500 focus:outline-none focus:ring-2 focus:ring-electric-500/20 dark:border-slate-700/80 dark:bg-slate-950/90 dark:text-slate-100 dark:placeholder:text-slate-500',
       className,
     )}
     {...props}
@@ -75,7 +78,7 @@ export const Textarea = React.forwardRef<
   <textarea
     ref={ref}
     className={cn(
-      'min-h-[96px] w-full rounded-xl border border-slate-200 bg-white p-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-electric-500 focus:outline-none focus:ring-2 focus:ring-electric-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100',
+      'min-h-[96px] w-full rounded-xl border border-slate-200/90 bg-white p-3.5 text-sm text-slate-900 shadow-2xs transition-colors placeholder:text-slate-400 focus:border-electric-500 focus:outline-none focus:ring-2 focus:ring-electric-500/20 dark:border-slate-700/80 dark:bg-slate-950/90 dark:text-slate-100 dark:placeholder:text-slate-500',
       className,
     )}
     {...props}
@@ -90,7 +93,7 @@ export const Select = React.forwardRef<
   <select
     ref={ref}
     className={cn(
-      'min-h-[40px] w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-electric-500 focus:outline-none focus:ring-2 focus:ring-electric-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100',
+      'min-h-[40px] w-full cursor-pointer rounded-xl border border-slate-200/90 bg-white px-3.5 py-2 text-sm text-slate-900 shadow-2xs transition-colors focus:border-electric-500 focus:outline-none focus:ring-2 focus:ring-electric-500/20 dark:border-slate-700/80 dark:bg-slate-950/90 dark:text-slate-100',
       className,
     )}
     {...props}
@@ -126,9 +129,9 @@ export function StatusLabel({
 export function ProgressBar({value, className}: {value: number; className?: string}) {
   const clamped = Math.max(0, Math.min(100, value));
   return (
-    <div className={cn('h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800', className)}>
+    <div className={cn('h-2 w-full overflow-hidden rounded-full bg-slate-200/90 dark:bg-slate-800', className)}>
       <div
-        className="h-full rounded-full bg-gradient-to-r from-electric-500 to-sky-400 transition-all duration-300"
+        className="h-full rounded-full bg-gradient-to-r from-electric-500 via-sky-500 to-cyan-400 transition-all duration-300"
         style={{width: `${clamped}%`}}
       />
     </div>

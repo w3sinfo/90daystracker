@@ -10,9 +10,11 @@ import {
   Flashcard,
   FocusSession,
   InternshipApplication,
+  MentorThread,
   NoteItem,
   ProjectItem,
   ResourceItem,
+  SavedStudyGuide,
   UserProfile,
   WeeklyReview,
 } from '@/types';
@@ -31,6 +33,8 @@ interface AppContextValue {
   focusSessions: FocusSession[];
   internships: InternshipApplication[];
   weeklyReviews: WeeklyReview[];
+  mentorThreads: MentorThread[];
+  studyGuides: SavedStudyGuide[];
   stats: ComputedStats | null;
   logout: () => Promise<void>;
   refreshVerification: () => Promise<void>;
@@ -55,6 +59,8 @@ export function AuthProvider({children}: {children: React.ReactNode}) {
   const [focusSessions, setFocusSessions] = useState<FocusSession[]>([]);
   const [internships, setInternships] = useState<InternshipApplication[]>([]);
   const [weeklyReviews, setWeeklyReviews] = useState<WeeklyReview[]>([]);
+  const [mentorThreads, setMentorThreads] = useState<MentorThread[]>([]);
+  const [studyGuides, setStudyGuides] = useState<SavedStudyGuide[]>([]);
 
   useEffect(() => {
     const unsubAuth = onAuthStateChanged(auth, async (fbUser) => {
@@ -72,6 +78,8 @@ export function AuthProvider({children}: {children: React.ReactNode}) {
         setFocusSessions([]);
         setInternships([]);
         setWeeklyReviews([]);
+        setMentorThreads([]);
+        setStudyGuides([]);
         setLoading(false);
         return;
       }
@@ -117,6 +125,8 @@ export function AuthProvider({children}: {children: React.ReactNode}) {
       subscribeUserCollection<FocusSession & Record<string, unknown>>(uid, 'focusSessions', setFocusSessions, 'completedAt'),
       subscribeUserCollection<InternshipApplication & Record<string, unknown>>(uid, 'internships', setInternships, 'updatedAt'),
       subscribeUserCollection<WeeklyReview & Record<string, unknown>>(uid, 'weeklyReviews', setWeeklyReviews),
+      subscribeUserCollection<MentorThread & Record<string, unknown>>(uid, 'mentorThreads', setMentorThreads, 'updatedAt', 60),
+      subscribeUserCollection<SavedStudyGuide & Record<string, unknown>>(uid, 'studyGuides', setStudyGuides, 'updatedAt', 60),
     ];
     return () => unsubs.forEach((u) => u());
   }, [readyUid]);
@@ -184,6 +194,8 @@ export function AuthProvider({children}: {children: React.ReactNode}) {
         focusSessions,
         internships,
         weeklyReviews,
+        mentorThreads,
+        studyGuides,
         stats,
         logout,
         refreshVerification,

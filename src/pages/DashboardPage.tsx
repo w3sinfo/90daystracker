@@ -87,7 +87,7 @@ export function DashboardPage({onNavigate}: {onNavigate: (route: NavRoute) => vo
   return (
     <div className="space-y-6">
       {/* Hero Banner */}
-      <Card className="border-0 bg-gradient-to-r from-navy-950 via-navy-900 to-electric-600 p-6 text-white">
+      <Card className="hero-mesh border-0 p-6 text-white sm:p-7">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
           <div className="space-y-2.5">
             <p className="text-xs font-medium text-sky-200">
@@ -126,7 +126,7 @@ export function DashboardPage({onNavigate}: {onNavigate: (route: NavRoute) => vo
 
       {/* 4-Column KPI Strip */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Card className="flex items-center gap-4">
+        <Card interactive className="flex items-center gap-4">
           <div className="rounded-xl bg-amber-500/12 p-3 text-amber-600 dark:text-amber-400">
             <Flame className="h-5 w-5" />
           </div>
@@ -144,7 +144,7 @@ export function DashboardPage({onNavigate}: {onNavigate: (route: NavRoute) => vo
           </div>
         </Card>
 
-        <Card className="flex items-center gap-4">
+        <Card interactive className="flex items-center gap-4">
           <div className="rounded-xl bg-electric-500/12 p-3 text-electric-500">
             <Zap className="h-5 w-5" />
           </div>
@@ -159,7 +159,7 @@ export function DashboardPage({onNavigate}: {onNavigate: (route: NavRoute) => vo
           </div>
         </Card>
 
-        <Card className="flex items-center gap-4">
+        <Card interactive className="flex items-center gap-4">
           <div className="rounded-xl bg-emerald-500/12 p-3 text-emerald-600 dark:text-emerald-400">
             <Clock className="h-5 w-5" />
           </div>
@@ -176,7 +176,7 @@ export function DashboardPage({onNavigate}: {onNavigate: (route: NavRoute) => vo
           </div>
         </Card>
 
-        <Card className="flex items-center gap-4">
+        <Card interactive className="flex items-center gap-4">
           <div className="rounded-xl bg-sky-500/12 p-3 text-sky-600 dark:text-sky-400">
             <Trophy className="h-5 w-5" />
           </div>
@@ -277,9 +277,18 @@ export function DashboardPage({onNavigate}: {onNavigate: (route: NavRoute) => vo
             </div>
 
             <div className="space-y-2">
-              <div className="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-200">
-                <Bot className="h-4 w-4 text-electric-500" />
-                <span>AI Learning Mentor</span>
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-200">
+                  <Bot className="h-4 w-4 text-electric-500" />
+                  <span>AI Learning Mentor</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('mentor')}
+                  className="text-xs font-semibold text-electric-500 hover:underline"
+                >
+                  Open Studio →
+                </button>
               </div>
               {mentorError && <p className="text-xs text-rose-500">{mentorError}</p>}
               <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">

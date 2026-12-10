@@ -5,6 +5,8 @@ const DICTIONARY = {
   dashboard: {en: 'Dashboard', hi: 'डैशबोर्ड'},
   tracker: {en: '90-Day Tracker', hi: '90-दिन ट्रैकर'},
   tracks: {en: 'Learning Tracks', hi: 'लर्निंग ट्रैक'},
+  mentor: {en: 'AI Mentor & Guides', hi: 'AI मेंटर और गाइड'},
+  sandbox: {en: 'Code Sandbox', hi: 'कोड सैंडबॉक्स'},
   notes: {en: 'Notes & Journal', hi: 'नोट्स और जर्नल'},
   focus: {en: 'Focus Timer', hi: 'फोकस टाइमर'},
   flashcards: {en: 'Flashcards', hi: 'फ़्लैशकार्ड'},

@@ -6,9 +6,11 @@ import {AuthProvider, useApp} from '@/context/AuthContext';
 import {AchievementsPage} from '@/pages/AchievementsPage';
 import {AnalyticsPage} from '@/pages/AnalyticsPage';
 import {AuthPage} from '@/pages/AuthPage';
+import {CodeSandboxPage} from '@/pages/CodeSandboxPage';
 import {DashboardPage} from '@/pages/DashboardPage';
 import {FlashcardsPage} from '@/pages/FlashcardsPage';
 import {FocusPage} from '@/pages/FocusPage';
+import {MentorPage, SandboxSnippetPayload} from '@/pages/MentorPage';
 import {NotesPage} from '@/pages/NotesPage';
 import {ProjectsCareerPage} from '@/pages/ProjectsCareerPage';
 import {ResourcesPage} from '@/pages/ResourcesPage';
@@ -19,6 +21,7 @@ import {TracksPage} from '@/pages/TracksPage';
 function CommandCenterRouter() {
   const {firebaseUser, userDoc, loading, needsVerification} = useApp();
   const [route, setRoute] = useState<NavRoute>('dashboard');
+  const [sandboxSnippet, setSandboxSnippet] = useState<SandboxSnippetPayload | null>(null);
 
   if (loading) {
     return (
@@ -44,6 +47,20 @@ function CommandCenterRouter() {
       {route === 'dashboard' && <DashboardPage onNavigate={setRoute} />}
       {route === 'tracker' && <TrackerPage />}
       {route === 'tracks' && <TracksPage />}
+      {route === 'mentor' && (
+        <MentorPage
+          onOpenSandbox={(snippet) => {
+            setSandboxSnippet(snippet);
+            setRoute('sandbox');
+          }}
+        />
+      )}
+      {route === 'sandbox' && (
+        <CodeSandboxPage
+          initialSnippet={sandboxSnippet}
+          onConsumeSnippet={() => setSandboxSnippet(null)}
+        />
+      )}
       {route === 'notes' && <NotesPage />}
       {route === 'focus' && <FocusPage />}
       {route === 'flashcards' && <FlashcardsPage />}

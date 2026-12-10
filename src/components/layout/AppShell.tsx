@@ -1,9 +1,11 @@
-import React, {useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import {
   Award,
   BarChart3,
   BookOpen,
+  Bot,
   CalendarDays,
+  Code2,
   Compass,
   FolderKanban,
   Languages,
@@ -13,6 +15,7 @@ import {
   Menu,
   Moon,
   NotebookPen,
+  Search,
   Settings,
   Sun,
   Timer,
@@ -22,12 +25,15 @@ import {useApp} from '@/context/AuthContext';
 import {updateUserProfile} from '@/lib/firebase/firestore';
 import {DictKey, t} from '@/lib/i18n';
 import {cn} from '@/lib/utils';
+import {CommandPalette} from '@/components/command/CommandPalette';
 import {OfflineIndicator, PWAInstallButton} from '@/components/pwa/PWAInstallButton';
 
 export type NavRoute =
   | 'dashboard'
   | 'tracker'
   | 'tracks'
+  | 'mentor'
+  | 'sandbox'
   | 'notes'
   | 'focus'
   | 'flashcards'
@@ -41,6 +47,8 @@ const NAV_ITEMS: {id: NavRoute; key: DictKey; icon: React.ElementType}[] = [
   {id: 'dashboard', key: 'dashboard', icon: LayoutDashboard},
   {id: 'tracker', key: 'tracker', icon: CalendarDays},
   {id: 'tracks', key: 'tracks', icon: Compass},
+  {id: 'mentor', key: 'mentor', icon: Bot},
+  {id: 'sandbox', key: 'sandbox', icon: Code2},
   {id: 'notes', key: 'notes', icon: NotebookPen},
   {id: 'focus', key: 'focus', icon: Timer},
   {id: 'flashcards', key: 'flashcards', icon: Layers},
@@ -69,6 +77,18 @@ export function AppShell({
 }) {
   const {userDoc, stats, logout} = useApp();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [cmdOpen, setCmdOpen] = useState(false);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setCmdOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
   const lang = userDoc?.language ?? 'en';
 
@@ -121,9 +141,9 @@ export function AppShell({
               key={item.id}
               onClick={() => navigate(item.id)}
               className={cn(
-                'flex min-h-[40px] w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-sm font-medium transition-colors whitespace-nowrap',
+                'flex min-h-[40px] w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-sm font-medium transition-all duration-150 whitespace-nowrap',
                 active
-                  ? 'bg-electric-500 text-white'
+                  ? 'bg-electric-500 text-white shadow-sm shadow-electric-500/30'
                   : 'text-slate-300 hover:bg-white/10 hover:text-white',
               )}
             >
@@ -191,6 +211,15 @@ export function AppShell({
           </div>
 
           <div className="flex shrink-0 items-center gap-1.5">
+            <button
+              onClick={() => setCmdOpen(true)}
+              title="Quick Search (Ctrl+K)"
+              className="inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-slate-200/80 bg-slate-100/70 px-3 text-xs font-medium text-slate-600 transition-colors hover:border-electric-400 hover:text-slate-900 dark:border-slate-700/80 dark:bg-slate-800/70 dark:text-slate-300 dark:hover:text-white whitespace-nowrap shrink-0"
+            >
+              <Search className="h-3.5 w-3.5 text-electric-500" />
+              <span className="hidden sm:inline">Search</span>
+              <span className="hidden font-mono text-[10px] text-slate-400 md:inline">⌘K</span>
+            </button>
             <button
               onClick={toggleLanguage}
               title="Switch English / Hindi"
@@ -260,6 +289,7 @@ export function AppShell({
       </nav>
 
       <OfflineIndicator />
+      <CommandPalette open={cmdOpen} onClose={() => setCmdOpen(false)} onNavigate={navigate} />
     </div>
   );
 }

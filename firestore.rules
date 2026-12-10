@@ -241,6 +241,48 @@ service cloud.firestore {
         data.updatedAt is timestamp;
     }
 
+    function isValidMentorThread(data, uid, threadId) {
+      return data.keys().hasAll(['id', 'ownerId', 'title', 'dayNumber', 'topic', 'mode', 'messages', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'ownerId', 'title', 'dayNumber', 'topic', 'mode', 'messages', 'createdAt', 'updatedAt']) &&
+        data.id is string && data.id == threadId && data.id.size() <= 64 &&
+        data.ownerId is string && data.ownerId == uid && data.ownerId == request.auth.uid &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 300 &&
+        data.dayNumber is number && data.dayNumber >= 1 && data.dayNumber <= 90 &&
+        data.topic is string && data.topic.size() >= 1 && data.topic.size() <= 300 &&
+        data.mode in ['tutor', 'socratic', 'interview', 'debug'] &&
+        data.messages is list && data.messages.size() <= 500 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidStudyGuide(data, uid, guideId) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'dayNumber', 'topic', 'focusMinutes', 'learningStyle',
+          'title', 'summary', 'keyConcepts', 'timeboxedPlan', 'practicePrompt',
+          'pitfalls', 'completedBlocks', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'ownerId', 'dayNumber', 'topic', 'focusMinutes', 'learningStyle',
+          'title', 'summary', 'keyConcepts', 'timeboxedPlan', 'practicePrompt',
+          'pitfalls', 'completedBlocks', 'createdAt', 'updatedAt'
+        ]) &&
+        data.id is string && data.id == guideId && data.id.size() <= 64 &&
+        data.ownerId is string && data.ownerId == uid && data.ownerId == request.auth.uid &&
+        data.dayNumber is number && data.dayNumber >= 1 && data.dayNumber <= 90 &&
+        data.topic is string && data.topic.size() >= 1 && data.topic.size() <= 300 &&
+        data.focusMinutes is number && data.focusMinutes >= 15 && data.focusMinutes <= 720 &&
+        data.learningStyle in ['balanced', 'hands-on', 'interview-prep'] &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 300 &&
+        data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 15000 &&
+        data.keyConcepts is list && data.keyConcepts.size() <= 25 &&
+        data.timeboxedPlan is list && data.timeboxedPlan.size() <= 24 &&
+        data.practicePrompt is string && data.practicePrompt.size() >= 1 && data.practicePrompt.size() <= 15000 &&
+        data.pitfalls is list && data.pitfalls.size() <= 25 &&
+        data.completedBlocks is list && data.completedBlocks.size() <= 24 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
     // ---- User Root Document ----
     match /users/{uid} {
       allow get: if isValidId(uid) && isOwner(uid);
@@ -432,6 +474,50 @@ service cloud.firestore {
           ]) &&
           parentUserExists(uid);
         allow delete: if isValidId(uid) && isValidId(reviewId) && isOwner(uid);
+      }
+
+      // ---- AI Mentor Threads Subcollection ----
+      match /mentorThreads/{threadId} {
+        allow get: if isValidId(uid) && isValidId(threadId) && isOwner(uid);
+        allow list: if isValidId(uid) && isOwner(uid) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(uid) && isValidId(threadId) && isOwner(uid) &&
+          isValidMentorThread(incoming(), uid, threadId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          parentUserExists(uid);
+        allow update: if isValidId(uid) && isValidId(threadId) && isOwner(uid) &&
+          isValidMentorThread(incoming(), uid, threadId) &&
+          incoming().id == existing().id &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'dayNumber', 'topic', 'mode', 'messages', 'updatedAt'
+          ]) &&
+          parentUserExists(uid);
+        allow delete: if isValidId(uid) && isValidId(threadId) && isOwner(uid);
+      }
+
+      // ---- Saved Study Guides Subcollection ----
+      match /studyGuides/{guideId} {
+        allow get: if isValidId(uid) && isValidId(guideId) && isOwner(uid);
+        allow list: if isValidId(uid) && isOwner(uid) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(uid) && isValidId(guideId) && isOwner(uid) &&
+          isValidStudyGuide(incoming(), uid, guideId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          parentUserExists(uid);
+        allow update: if isValidId(uid) && isValidId(guideId) && isOwner(uid) &&
+          isValidStudyGuide(incoming(), uid, guideId) &&
+          incoming().id == existing().id &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'completedBlocks', 'updatedAt'
+          ]) &&
+          parentUserExists(uid);
+        allow delete: if isValidId(uid) && isValidId(guideId) && isOwner(uid);
       }
     }
   }

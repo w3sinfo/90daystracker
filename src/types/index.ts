@@ -182,3 +182,53 @@ export interface RoadmapDay {
   assignment: string;
   tasks: string[];
 }
+
+export type MentorMode = 'tutor' | 'socratic' | 'interview' | 'debug';
+
+export interface MentorSource {
+  title: string;
+  uri: string;
+}
+
+export interface MentorChatMessage {
+  id: string;
+  role: 'user' | 'model';
+  text: string;
+  sources?: MentorSource[];
+  dataUsed?: string[];
+  createdAtMs?: number;
+}
+
+export interface MentorThread {
+  id: string;
+  ownerId: string;
+  title: string;
+  dayNumber: number;
+  topic: string;
+  mode: MentorMode;
+  messages: MentorChatMessage[];
+  createdAt?: unknown;
+  updatedAt?: unknown;
+}
+
+export interface StudyGuideData {
+  title: string;
+  summary: string;
+  keyConcepts: Array<{name: string; explanation: string; example: string}>;
+  timeboxedPlan: Array<{block: string; minutes: number; activity: string}>;
+  practicePrompt: string;
+  pitfalls: string[];
+}
+
+export interface SavedStudyGuide extends StudyGuideData {
+  id: string;
+  ownerId: string;
+  dayNumber: number;
+  topic: string;
+  focusMinutes: number;
+  learningStyle: 'balanced' | 'hands-on' | 'interview-prep';
+  completedBlocks: number[];
+  createdAt?: unknown;
+  updatedAt?: unknown;
+}
+

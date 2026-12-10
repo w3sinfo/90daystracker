@@ -18,6 +18,13 @@ export function AnalyticsPage() {
   if (!userDoc || !stats) return null;
 
   const track = getTrackDefinition(userDoc.learningTrack);
+  const effectiveDone = stats.doneDays + stats.partialDays * 0.5;
+  const consistencyPct =
+    stats.currentDay > 0 ? Math.min(100, Math.round((effectiveDone / stats.currentDay) * 100)) : 0;
+  const projected90Pct =
+    stats.currentDay > 0
+      ? Math.min(100, Math.round(((effectiveDone / stats.currentDay) * 90 / 90) * 100))
+      : 0;
 
   return (
     <div className="space-y-6">
@@ -25,7 +32,7 @@ export function AnalyticsPage() {
         <div>
           <h1 className="font-display text-2xl font-bold">Analytics & Progress Reports</h1>
           <p className="text-sm text-slate-500">
-            Performance telemetry, skill development radar, focus hours, and CSV / PDF export.
+            Performance telemetry, pace projections, quiz mastery, skill radar, and CSV / PDF export.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -41,7 +48,7 @@ export function AnalyticsPage() {
         </div>
       </div>
 
-      <Card className="space-y-3">
+      <Card className="space-y-4">
         <div>
           <h2 className="font-display text-xl font-bold">
             90-Day Executive Summary · {userDoc.name}
@@ -50,10 +57,17 @@ export function AnalyticsPage() {
             {track.name} · Started {userDoc.startDate} · Day {stats.currentDay} of 90
           </p>
         </div>
-        <div className="grid grid-cols-2 gap-4 border-t border-slate-100 pt-4 dark:border-slate-800 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-4 border-t border-slate-100 pt-4 dark:border-slate-800 sm:grid-cols-3 lg:grid-cols-6">
           <div>
             <p className="text-xs text-slate-400">Completion Rate</p>
             <p className="font-display text-2xl font-bold tabular-nums">{stats.completionRate}%</p>
+          </div>
+          <div>
+            <p className="text-xs text-slate-400">Pace Consistency</p>
+            <p className="font-display text-2xl font-bold tabular-nums">{consistencyPct}%</p>
+            <p className="text-[11px] text-slate-400 tabular-nums">
+              Projected 90d: {projected90Pct}%
+            </p>
           </div>
           <div>
             <p className="text-xs text-slate-400">Total Focus Hours</p>
@@ -65,6 +79,18 @@ export function AnalyticsPage() {
             <p className="text-xs text-slate-400">Longest Streak</p>
             <p className="font-display text-2xl font-bold tabular-nums">
               {stats.longestStreak} days
+            </p>
+            <p className="text-[11px] text-slate-400 tabular-nums">
+              {stats.frozenDays} days frozen
+            </p>
+          </div>
+          <div>
+            <p className="text-xs text-slate-400">Quiz Mastery</p>
+            <p className="font-display text-2xl font-bold tabular-nums">
+              {stats.quizzesCompleted > 0 ? `${stats.avgQuizScore}%` : '—'}
+            </p>
+            <p className="text-[11px] text-slate-400 tabular-nums">
+              {stats.quizzesCompleted} quizzes taken
             </p>
           </div>
           <div>

@@ -20,10 +20,15 @@ import {
   Flashcard,
   FocusSession,
   InternshipApplication,
+  MentorChatMessage,
+  MentorMode,
+  MentorThread,
   NoteItem,
   ProjectItem,
   ResourceItem,
+  SavedStudyGuide,
   SkillMetric,
+  StudyGuideData,
   TrackId,
   UserProfile,
   WeeklyReview,
@@ -525,6 +530,143 @@ export async function saveWeeklyReview(
     }
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+export async function saveMentorThread(
+  uid: string,
+  thread: {
+    id?: string;
+    title: string;
+    dayNumber: number;
+    topic: string;
+    mode: MentorMode;
+    messages: MentorChatMessage[];
+  },
+  isExisting = false,
+): Promise<string> {
+  const id = thread.id || `mentor-${Date.now()}`;
+  const path = `users/${uid}/mentorThreads/${id}`;
+  const ref = doc(db, 'users', uid, 'mentorThreads', id);
+
+  const sanitizedMessages = thread.messages.slice(-500).map((m) => ({
+    id: String(m.id).slice(0, 64),
+    role: m.role === 'model' ? ('model' as const) : ('user' as const),
+    text: String(m.text).slice(0, 100000),
+    ...(Array.isArray(m.sources) && m.sources.length > 0
+      ? {
+          sources: m.sources.slice(0, 50).map((s) => ({
+            title: String(s.title || s.uri).slice(0, 300),
+            uri: String(s.uri).slice(0, 1000),
+          })),
+        }
+      : {}),
+    ...(Array.isArray(m.dataUsed) && m.dataUsed.length > 0
+      ? {
+          dataUsed: m.dataUsed.slice(0, 20).map((d) => String(d).slice(0, 120)),
+        }
+      : {}),
+    ...(typeof m.createdAtMs === 'number' ? {createdAtMs: m.createdAtMs} : {}),
+  }));
+
+  const payload = {
+    title: thread.title.trim().slice(0, 300) || 'Mentor Conversation',
+    dayNumber: Math.max(1, Math.min(90, Math.round(thread.dayNumber || 1))),
+    topic: thread.topic.trim().slice(0, 300) || 'Daily Learning',
+    mode: thread.mode,
+    messages: sanitizedMessages,
+  };
+
+  try {
+    if (isExisting) {
+      await updateDoc(ref, {...payload, updatedAt: serverTimestamp()});
+    } else {
+      await setDoc(ref, {
+        id,
+        ownerId: uid,
+        ...payload,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+    }
+    return id;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+export async function saveStudyGuide(
+  uid: string,
+  guideInput: {
+    dayNumber: number;
+    topic: string;
+    focusMinutes: number;
+    learningStyle: 'balanced' | 'hands-on' | 'interview-prep';
+    guide: StudyGuideData;
+    completedBlocks?: number[];
+  },
+  existingId?: string,
+): Promise<string> {
+  const id = existingId || `guide-${Date.now()}`;
+  const path = `users/${uid}/studyGuides/${id}`;
+  const ref = doc(db, 'users', uid, 'studyGuides', id);
+
+  const payload = {
+    dayNumber: Math.max(1, Math.min(90, Math.round(guideInput.dayNumber || 1))),
+    topic: guideInput.topic.trim().slice(0, 300),
+    focusMinutes: Math.max(15, Math.min(720, Math.round(guideInput.focusMinutes || 60))),
+    learningStyle: guideInput.learningStyle,
+    title: guideInput.guide.title.trim().slice(0, 300),
+    summary: guideInput.guide.summary.trim().slice(0, 15000),
+    keyConcepts: guideInput.guide.keyConcepts.slice(0, 25).map((c) => ({
+      name: String(c.name).slice(0, 300),
+      explanation: String(c.explanation).slice(0, 5000),
+      example: String(c.example).slice(0, 8000),
+    })),
+    timeboxedPlan: guideInput.guide.timeboxedPlan.slice(0, 24).map((b) => ({
+      block: String(b.block).slice(0, 200),
+      minutes: Math.max(1, Math.min(720, Math.round(Number(b.minutes) || 10))),
+      activity: String(b.activity).slice(0, 2000),
+    })),
+    practicePrompt: guideInput.guide.practicePrompt.trim().slice(0, 15000),
+    pitfalls: guideInput.guide.pitfalls.slice(0, 25).map((p) => String(p).slice(0, 1000)),
+    completedBlocks: (guideInput.completedBlocks ?? []).slice(0, 24),
+  };
+
+  try {
+    if (existingId) {
+      await updateDoc(ref, {
+        completedBlocks: payload.completedBlocks,
+        updatedAt: serverTimestamp(),
+      });
+    } else {
+      await setDoc(ref, {
+        id,
+        ownerId: uid,
+        ...payload,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+    }
+    return id;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+export async function updateStudyGuideBlocks(
+  uid: string,
+  guideId: string,
+  completedBlocks: number[],
+) {
+  const path = `users/${uid}/studyGuides/${guideId}`;
+  try {
+    await updateDoc(doc(db, 'users', uid, 'studyGuides', guideId), {
+      completedBlocks: completedBlocks.slice(0, 12),
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
   }
 }
 
