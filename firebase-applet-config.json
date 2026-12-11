@@ -1,12 +1,21 @@
-{
-  "projectId": "day-account",
-  "appId": "1:26125506061:web:15bb56ab21de76cca2a744",
-  "apiKey": "AIzaSyC8Qs1a6QvTL0wLSZbdVpTNVE5lOiPGu2c",
-  "authDomain": "day-account.firebaseapp.com",
-  "firestoreDatabaseId": "ai-studio-85f535d2-26e2-4636-8059-c4fd7091a1be",
-  "storageBucket": "day-account.firebasestorage.app",
-  "messagingSenderId": "26125506061",
-  "measurementId": "G-6HY1M8NHD6",
-  "oAuthClientId": "682230317850-msovssrbi8slboutomnq2pp9c11hhrgd.apps.googleusercontent.com",
-  "recaptchaSiteKey": ""
-}
+// Import the functions you need from the SDKs you need
+import { initializeApp } from "firebase/app";
+import { getAnalytics } from "firebase/analytics";
+// TODO: Add SDKs for Firebase products that you want to use
+// https://firebase.google.com/docs/web/setup#available-libraries
+
+// Your web app's Firebase configuration
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyBKitYKgM69catY-e5M_N1mRSa9OOg1qQw",
+  authDomain: "day-account.firebaseapp.com",
+  projectId: "day-account",
+  storageBucket: "day-account.firebasestorage.app",
+  messagingSenderId: "26125506061",
+  appId: "1:26125506061:web:15bb56ab21de76cca2a744",
+  measurementId: "G-6HY1M8NHD6"
+};
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+const analytics = getAnalytics(app);
